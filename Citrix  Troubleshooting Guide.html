@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل استكشاف أخطاء Citrix الشامل</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --success: #28a745;
+            --info: #17a2b8;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border: #dee2e6;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            color: #333;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        /* Layout: Sidebar + Content */
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Fixed on the right (RTL) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--dark) 0%, #16213e 100%);
+            color: white;
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            padding: 20px 15px;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header .icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .sidebar-header .subtitle {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .nav-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #ffc107;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+            font-size: 0.82rem;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-color: var(--primary);
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-item .text {
+            line-height: 1.4;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-right: var(--sidebar-width);
+            flex: 1;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .header-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* Section */
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-right: 5px solid var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .section-number {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        /* Problem Card */
+        .problem-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--danger);
+            position: relative;
+        }
+
+        .problem-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .problem-title::before {
+            content: '❌';
+            font-size: 1.3rem;
+        }
+
+        /* Check Table */
+        .check-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .check-table thead {
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+            color: white;
+        }
+
+        .check-table th {
+            padding: 15px 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: right;
+        }
+
+        .check-table th:first-child {
+            width: 60px;
+            text-align: center;
+        }
+
+        .check-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            background: white;
+        }
+
+        .check-table tr:hover td {
+            background: #f8f9fa;
+        }
+
+        .check-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .check-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .check-desc {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .check-detail {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 5px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* Cheat Sheet Section */
+        .cheat-sheet {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .cheat-sheet h2 {
+            color: #ffc107;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            direction: ltr;
+        }
+
+        .code-block pre {
+            color: #e6edf3;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-comment {
+            color: #8b949e;
+        }
+
+        .code-cmd {
+            color: #7ee787;
+        }
+
+        /* Flow Chart */
+        .flow-section {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-right: 5px solid var(--success);
+        }
+
+        .flow-section h2 {
+            color: #2e7d32;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .flow-step:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .flow-num {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--success) 0%, #1b5e20 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .flow-text {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .flow-arrow {
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--success);
+            margin: -5px 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Scroll to top */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(26,115,232,0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            z-index: 999;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(26,115,232,0.4);
+        }
+
+        /* Mobile toggle for sidebar */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                width: 260px;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-right: 0;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .header h1 { font-size: 1.5rem; }
+            .section { padding: 20px; }
+            .check-table th, .check-table td { padding: 10px 12px; font-size: 0.85rem; }
+            .code-block { padding: 15px; }
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar, .sidebar-toggle, .scroll-top { display: none !important; }
+            .main-content { margin-right: 0 !important; }
+            .section { page-break-inside: avoid; }
+            body { background: white; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="icon">🔧</span>
+                <h1>دليل استكشاف أخطاء Citrix</h1>
+                <p class="subtitle">Citrix Troubleshooting Guide</p>
+            </div>
+
+            <div class="nav-title">📑 قائمة المحتويات</div>
+            <nav class="nav-list">
+                <a href="#sec1" class="nav-item"><span class="icon">🔐</span><span class="text">مشاكل الاتصال</span></a>
+                <a href="#sec2" class="nav-item"><span class="icon">🏪</span><span class="text">StoreFront / Workspace</span></a>
+                <a href="#sec3" class="nav-item"><span class="icon">🖥️</span><span class="text">فتح التطبيقات</span></a>
+                <a href="#sec4" class="nav-item"><span class="icon">🎬</span><span class="text">التراخيص</span></a>
+                <a href="#sec5" class="nav-item"><span class="icon">📡</span><span class="text">Session & Disconnection</span></a>
+                <a href="#sec6" class="nav-item"><span class="icon">🖼️</span><span class="text">مشاكل العرض HDX</span></a>
+                <a href="#sec7" class="nav-item"><span class="icon">🔊</span><span class="text">الصوت والميكروفون</span></a>
+                <a href="#sec8" class="nav-item"><span class="icon">🖨️</span><span class="text">مشاكل الطباعة</span></a>
+                <a href="#sec9" class="nav-item"><span class="icon">💾</span><span class="text">Drives و USB</span></a>
+                <a href="#sec10" class="nav-item"><span class="icon">👤</span><span class="text">User Profile</span></a>
+                <a href="#sec11" class="nav-item"><span class="icon">🌐</span><span class="text">مشاكل الشبكة</span></a>
+                <a href="#sec12" class="nav-item"><span class="icon">⚙️</span><span class="text">VDA و Registration</span></a>
+                <a href="#sec13" class="nav-item"><span class="icon">📱</span><span class="text">Workspace App</span></a>
+                <a href="#sec14" class="nav-item"><span class="icon">🧩</span><span class="text">GPO و Policies</span></a>
+                <a href="#sec15" class="nav-item"><span class="icon">🆘</span><span class="text">مشاكل متفرقة</span></a>
+                <a href="#cheat" class="nav-item"><span class="icon">⚡</span><span class="text">أوامر سريعة</span></a>
+                <a href="#flow" class="nav-item"><span class="icon">📋</span><span class="text">Flow عام</span></a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Header -->
+                <div class="header">
+                    <span class="header-icon">🔧</span>
+                    <h1>دليل استكشاف أخطاء Citrix الشامل</h1>
+                    <p class="subtitle">Citrix Troubleshooting Guide - منظم ومبسط للقراءة والطباعة</p>
+                </div>
+<!-- Section 1: Connection -->
+        <div class="section" id="sec1">
+            <div class="section-header">
+                <div class="section-icon">🔐</div>
+                <div>
+                    <div class="section-number">القسم الأول</div>
+                    <div class="section-title">مشاكل الاتصال / Authentication</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Cannot connect to the desktop / ICA connection failed</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن الـ VDA شغال</div><div class="check-detail">Citrix Studio → Delivery Controllers → VDA status (Registered/Unknown/Unregistered)</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">تأكد إن الـ Citrix services شغالة على VDA</div><div class="check-detail">services.msc → CitrixBrokerService + Citrix Desktop Service = Running</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">تأكد إن البورتات مفتوحة</div><div class="check-detail">Test-NetConnection -ComputerName &lt;DeliveryController&gt; -Port 80, 443, 25984</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Ping الـ Delivery Controller</div><div class="check-detail">ping &lt;DDC-FQDN&gt;</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">افحص الـ DNS</div><div class="check-detail">nslookup &lt;DDC-FQDN&gt; لازم يرجع الـ IP الصحيح</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ Firewall</div><div class="check-detail">netsh advfirewall show allprofiles</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">شوف Citrix event logs</div><div class="check-detail">Event Viewer → Applications and Services Logs → Citrix Delivery Services</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">تأكد من الـ StoreFront configuration</div><div class="check-detail">C:\inetpub\wwwroot\Citrix\Store\web.config</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">اعمل Citrix Workspace app reinstall</div><div class="check-detail">Uninstall → Install latest version</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">شوف الـ SSL certificate</div><div class="check-detail">افتح StoreFront URL في المتصفح → اتفرج على الـ certificate expiry</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Your user name or password is incorrect</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من الـ credentials</div><div class="check-detail">اليوزر يجرب دخول عادي على Windows</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">افحص Active Directory</div><div class="check-detail">Get-ADUser -Identity &lt;username&gt;</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">تأكد إن الحساب مش مقفول</div><div class="check-detail">Get-ADUser -Identity &lt;user&gt; -Properties Enabled (لازم يرجع True)</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">افحص الباسورد expiry</div><div class="check-detail">Get-ADUser -Identity &lt;user&gt; -Properties PasswordExpired,PasswordLastSet</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">افحص الـ smart card إعدادات</div><div class="check-detail">لو بيئة smart card: اتفرج على event logs</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ time sync</div><div class="check-detail">بين الـ DC والـ VDA واليوزر (Microsoft default: 5 minutes difference)</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">تأكد من الـ domain trust</div><div class="check-detail">nltest /domain_trusts</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Reset الباسورد</div><div class="check-detail">Set-ADAccountPassword -Identity &lt;user&gt; -Reset</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Logon has been denied / You do not have permission to log on</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">افحص الـ Delivery Group membership</div><div class="check-detail">Citrix Studio → Delivery Groups → [المجموعة] → Members</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">افحص الـ AD Group inclusion</div><div class="check-detail">اليوزر لازم يكون في الـ AD Group المربوطة بالـ Delivery Group</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص Direct Smart Access rules</div><div class="check-detail">Studio → Citrix Policy (ممكن تكون block)</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">افحص الـ access policy في StoreFront</div><div class="check-detail">C:\inetpub\wwwroot\Citrix\Store\web.config</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">تأكد من الـ Authorization</div><div class="check-detail">Studio → Delivery Controllers → Logging شوف السبب</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص Citrix Policy</div><div class="check-detail">ممكن تكون policy بتقفل access من IP معين أو device معين</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 2: StoreFront -->
+        <div class="section" id="sec2">
+            <div class="section-header">
+                <div class="section-icon">🏪</div>
+                <div>
+                    <div class="section-number">القسم الثاني</div>
+                    <div class="section-title">مشاكل StoreFront / Workspace</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Cannot connect to Citrix StoreFront / 503 Service Unavailable</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن IIS شغال</div><div class="check-detail">Get-Service W3SVC (لازم Running)</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">تأكد إن Citrix services شغالة</div><div class="check-detail">Get-Service CitrixStorefront</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ Application Pool</div><div class="check-detail">IIS Manager → Application Pools → Citrix StoreFront Started</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">افحص الـ store configuration</div><div class="check-detail">https://&lt;StoreFront&gt;/Citrix/Store في المتصفح</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">افحص SSL</div><div class="check-detail">IIS Manager → Server Certificates</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Ping الـ StoreFront server</div><div class="check-detail">ping &lt;StoreFront-FQDN&gt;</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">افحص event logs</div><div class="check-detail">Event Viewer → Windows Logs → Application → ابحث عن IIS errors</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شوف الـ StoreFront logs</div><div class="check-detail">C:\Program Files\Citrix\Receiver StoreFront\Admin	race\*.trace</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">اعمل subscription refresh</div><div class="check-detail">PowerShell: Get-STFStoreService و Set-STFStoreService</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">No apps or desktops available</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن الـ user موجود في Delivery Group</div><div class="check-detail">Citrix Studio → Delivery Groups → Membership</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">اعمل enumerate من Studio</div><div class="check-detail">Studio → Delivery Group → [Group] → Test User</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ Application Group membership</div><div class="check-detail">Studio → Applications → Group</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">تأكد من الـ StoreFront enumeration</div><div class="check-detail">StoreFront: Stores → [Store] → Manage Delivery Controllers</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">افحص الـ XML port (80)</div><div class="check-detail">Test-NetConnection &lt;DDC&gt; -Port 80</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">شوف event logs على DDC</div><div class="check-detail">Event Viewer → Citrix Delivery Services</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Refresh الـ Store</div><div class="check-detail">Set-STFStoreService -Refresh</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Clear الـ cache على Workspace app</div><div class="check-detail">احذف: %LocalAppData%\Citrix\Workspace</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Check الـ Licensing</div><div class="check-detail">Studio → Licensing تأكد إن licenses متبقية</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">The Citrix XML Service returned an error</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن Citrix Broker Service شغال</div><div class="check-detail">Get-Service CitrixBrokerService</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">Test الـ XML port</div><div class="check-detail">Test-NetConnection &lt;DDC&gt; -Port 80</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ StoreFront Delivery Controllers</div><div class="check-detail">تأكد إن الـ DDC موجود في list الـ controllers</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">Event Viewer → Citrix Delivery Services ابحث عن errors</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">تأكد من load balancing</div><div class="check-detail">لو عندك multiple DDCs، تأكد من load balancing شغال</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ Firewall rules</div><div class="check-detail">Ports 80/443 مفتوحة بين StoreFront و DDC</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 3: App Launch -->
+        <div class="section" id="sec3">
+            <div class="section-header">
+                <div class="section-icon">🖥️</div>
+                <div>
+                    <div class="section-number">القسم الثالث</div>
+                    <div class="section-title">مشاكل فتح التطبيقات / App Launch</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Application launch failed / Application is not available</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن الـ VDA registered</div><div class="check-detail">Studio → Delivery Controllers → VDA Status</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">تأكد إن الـ Application published</div><div class="check-detail">Studio → Applications → Status (Enabled)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ Delivery Group</div><div class="check-detail">اليوزر لازم يكون في الـ group اللي بيضم التطبيق</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">اعمل Test Launch</div><div class="check-detail">Studio → Applications → [App] → Test User → Run launch test</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف event logs على VDA</div><div class="check-detail">Event Viewer → Applications and Services → Citrix</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ App path</div><div class="check-detail">Studio → Applications → [App] → Properties → Path</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">تأكد من الـ worker machine</div><div class="check-detail">qwinsta اتفرج على الـ sessions</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شوف الـ Load Balancing</div><div class="check-detail">Studio → Delivery Group → Desktops assignment</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Test بـ storefront web</div><div class="check-detail">https://storefront/Citrix/Store وجرب launch</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Workspace control has disconnected your session</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن Workspace Control enabled</div><div class="check-detail">Citrix Policy → Workspace Control</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">افحص الـ session state</div><div class="check-detail">qwinsta</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">ابحث عن "Workspace Control" في Event Viewer</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">تأكد من الـ Network Location Service</div><div class="check-detail">Workspace app → Settings → Network</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">Reset الـ Workspace Control</div><div class="check-detail">gpupdate /force</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Clear Citrix client cache</div><div class="check-detail">%LocalAppData%\Citrix\Workspace و %LocalAppData%\Citrix\Receiver</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 4: Licensing -->
+        <div class="section" id="sec4">
+            <div class="section-header">
+                <div class="section-icon">🎬</div>
+                <div>
+                    <div class="section-number">القسم الرابع</div>
+                    <div class="section-title">مشاكل التراخيص / Licensing</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">No license available / License server unavailable</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">افحص الـ License server status</div><div class="check-detail">Studio → Licensing → [Server] → Status (Online/Offline)</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">تأكد من الـ port 27000</div><div class="check-detail">Test-NetConnection &lt;LicenseServer&gt; -Port 27000</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Ping الـ License server</div><div class="check-detail">ping &lt;LicenseServer-FQDN&gt;</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">افحص License server services</div><div class="check-detail">Get-Service CitrixLicensing على الـ License server</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ license usage</div><div class="check-detail">https://&lt;license-server&gt;:8082</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ license file</div><div class="check-detail">License Admin Console → Administration → License file (expiry date)</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">تأكد من الـ hostname resolution</div><div class="check-detail">License server لازم يكون resolvable</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">Event Viewer → License Server logs</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Restart الـ licensing service</div><div class="check-detail">Restart-Service CitrixLicensing</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">تأكد من الـ time sync</div><div class="check-detail">بين DDC و License server</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">You are not entitled to access this resource</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد إن license نوعها صح</div><div class="check-detail">License Admin Console → افحص user/device license</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">افحص الـ license edition</div><div class="check-detail">(Premium/Advanced/Standard) لازم يطابق الـ edition المستخدمة</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Check الـ user licensing mode</div><div class="check-detail">Studio → Licensing → User/Device setting</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">تأكد من الـ user assignment</div><div class="check-detail">Studio → Delivery Group → Membership</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف event logs على DDC</div><div class="check-detail">ابحث عن licensing errors</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">اعمل license recalc</div><div class="check-detail">License Admin Console → Dashboard → Recalculate</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 5: Session & Disconnection -->
+        <div class="section" id="sec5">
+            <div class="section-header">
+                <div class="section-icon">📡</div>
+                <div>
+                    <div class="section-number">القسم الخامس</div>
+                    <div class="section-title">مشاكل الـ Session و Disconnection</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Session has been disconnected / Session lost</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">افحص الـ network stability</div><div class="check-detail">ping -t &lt;VDA&gt;</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ session timeout policy</div><div class="check-detail">Citrix Policy → Session timeout</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">تأكد من reconnection policy</div><div class="check-detail">Citrix Policy → Reconnect enabled</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">افحص الـ Idle timer</div><div class="check-detail">Citrix Policy → Session idle timer</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف VDA event logs</div><div class="check-detail">ابحث عن disconnect events</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ Network adapters</div><div class="check-detail">Get-NetAdapter (enabled و cable connected)</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">تأكد من الـ ICA port</div><div class="check-detail">Test-NetConnection &lt;VDA&gt; -Port 1494 و -Port 2598</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شوف الـ Network Interface Card</div><div class="check-detail">تأكد إن NIC مفيهوش errors</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Check event logs</div><div class="check-detail">Event Viewer → System → ابحث عن network adapter errors</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">شوف الـ Citrix HDX</div><div class="check-detail">Get-Service CitrixHDX</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Your session has been idle for too long</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">افحص الـ idle timeout policy</div><div class="check-detail">Citrix Policy → Session idle timer</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ disconnect timer</div><div class="check-detail">Citrix Policy → Disconnect timer</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">اعمل Session prelaunch</div><div class="check-detail">ممكن تستخدم prelaunch setting</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">غيّر الـ policy</div><div class="check-detail">Studio → Policies → عدّل الـ idle timer</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">اعمل priority لـ user</div><div class="check-detail">اعمل filter بـ OU أو IP</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Apply policy</div><div class="check-detail">gpupdate /force</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 6: HDX Display -->
+        <div class="section" id="sec6">
+            <div class="section-header">
+                <div class="section-icon">🖼️</div>
+                <div>
+                    <div class="section-number">القسم السادس</div>
+                    <div class="section-title">مشاكل العرض / HDX</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Black Screen (شاشة سودا)</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">افحص الـ session state</div><div class="check-detail">qwinsta (لازم يكون Active)</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">تأكد من الـ graphics driver</div><div class="check-detail">Device Manager → Display Adapters → تأكد من الـ driver</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ Citrix policy</div><div class="check-detail">Citrix Policy → Display</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">شوف الـ GPU</div><div class="check-detail">VDA: تأكد من GPU enabled في BIOS/VM settings</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">اعمل session reconnect</div><div class="check-detail">Workspace app → Sessions → Reconnect</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Check الـ Windows Display service</div><div class="check-detail">Get-Service TermService</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">ابحث عن display-related errors</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Test بـ Thinwire</div><div class="check-detail">Citrix Policy → Display → Use video codec for compression</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Test مع Citrix Optimizer</div><div class="check-detail">شغل Citrix Optimizer على VDA</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Reinstall VDA</div><div class="check-detail">لو كل اللي فوق مشتغلش، اعمل reinstall</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Display driver stopped responding / Redraw issues</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">افحص الـ Display driver version</div><div class="check-detail">Device Manager → Display Adapters → Update driver</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ GPU usage</div><div class="check-detail">nvidia-smi (لو NVIDIA) أو Task Manager</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Check الـ Windows logs</div><div class="check-detail">Event Viewer → System → ابحث عن Display</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">تأكد من GPU enabled</div><div class="check-detail">Citrix Policy → Use GPU for graphics</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">اعمل Thinwire test</div><div class="check-detail">Citrix Policy → Use video codec</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Update Citrix VDA</div><div class="check-detail">شوف الـ latest VDA version</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Check الـ hardware acceleration</div><div class="check-detail">Settings → Display → Graphics settings</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Test مع fallback</div><div class="check-detail">VDA أعد تشغيل بـ Software graphics</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 7: Audio -->
+        <div class="section" id="sec7">
+            <div class="section-header">
+                <div class="section-icon">🔊</div>
+                <div>
+                    <div class="section-number">القسم السابع</div>
+                    <div class="section-title">مشاكل الصوت والميكروفون</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">No audio in session / Microphone not working</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من Audio policy</div><div class="check-detail">Citrix Policy → Audio → Client audio redirection enabled</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ Windows Audio service</div><div class="check-detail">Get-Service AudioSrv (Running)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">تأكد من الـ Microphone policy</div><div class="check-detail">Citrix Policy → Microphone enabled</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ device على VDA</div><div class="check-detail">mmsys.cpl → شوف الـ playback و recording devices</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">Test من Citrix Workspace app</div><div class="check-detail">Settings → Audio → Test speakers</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ Audio driver</div><div class="check-detail">Device Manager → Audio inputs/outputs</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">شوف الـ registry policy</div><div class="check-detail">HKLM\SOFTWARE\Citrix\Audio</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شغل Citrix Optimizer</div><div class="check-detail">لتشغيل audio services</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Restart audio service</div><div class="check-detail">Restart-Service AudioSrv</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Check UDP port 16500</div><div class="check-detail">Test-NetConnection &lt;VDA&gt; -Port 16500</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 8: Printing -->
+        <div class="section" id="sec8">
+            <div class="section-header">
+                <div class="section-icon">🖨️</div>
+                <div>
+                    <div class="section-number">القسم الثامن</div>
+                    <div class="section-title">مشاكل الطباعة</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">No printers available / Printer driver not found</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من Print policy</div><div class="check-detail">Citrix Policy → Client Printers → Auto-create enabled</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">افحص الـ Print Spooler service</div><div class="check-detail">Get-Service Spooler (Running)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">شوف الـ Citrix Print Manager service</div><div class="check-detail">Get-Service "Citrix Print Manager" (Running)</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">اعمل Test Print</div><div class="check-detail">من داخل الـ session: notepad → File → Print</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">Check الـ drivers</div><div class="check-detail">printmanagement.msc على VDA → Drivers</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Install printer driver على VDA</div><div class="check-detail">لو الـ driver ناقص، نزّله من manufacturer</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Use Universal Print Driver</div><div class="check-detail">Citrix Policy → Universal Print Driver</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Check الـ Printer mapping</div><div class="check-detail">Client printer mapping enabled</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">Event Viewer → System → Spooler errors</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Test الـ Citrix Print</div><div class="check-detail">C:\Program Files\Citrix\Printing\Citrix.Printing.exe</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Print jobs stuck in queue</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">Restart الـ Print Spooler</div><div class="check-detail">Restart-Service Spooler</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">Clear الـ print queue</div><div class="check-detail">Remove-Printer -Name "Stuck Printer"</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Delete الـ print files</div><div class="check-detail">احذف ملفات في C:\Windows\System32\spool\PRINTERS\</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ network printer</div><div class="check-detail">ping &lt;printer-IP&gt;</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">تأكد من الـ driver</div><div class="check-detail">تأكد إن الـ driver متسطب صح</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">افحص الـ policy</div><div class="check-detail">Citrix Policy → Printer bandwidth limit</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">ابحث عن spooler errors</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Reset الـ print</div><div class="check-detail">gpupdate /force</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 9: Drives & USB -->
+        <div class="section" id="sec9">
+            <div class="section-header">
+                <div class="section-icon">💾</div>
+                <div>
+                    <div class="section-number">القسم التاسع</div>
+                    <div class="section-title">مشاكل الـ Drives و USB</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">USB device not redirected</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من USB policy</div><div class="check-detail">Citrix Policy → USB Devices enabled</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">افحص الـ Device Rules</div><div class="check-detail">Citrix Policy → Device Rules (allow/deny)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">شوف الـ USB service على VDA</div><div class="check-detail">Get-Service CdfSvc (Citrix Device Forwarding)</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check على Workspace app</div><div class="check-detail">Device → USB Devices → شوف الـ device</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">Update الـ USB driver</div><div class="check-detail">على client machine: Device Manager</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Check الـ Registry على VDA</div><div class="check-detail">HKLM\SOFTWARE\Citrix\USB</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">ابحث عن USB errors</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Test بـ another device</div><div class="check-detail">عزل الـ hardware issue</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Restart الـ USB service</div><div class="check-detail">Restart-Service CdfSvc على VDA</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Drive mapping failed</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من Client Drive Mapping</div><div class="check-detail">Citrix Policy → Client Drive Mapping enabled</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ drives على VDA</div><div class="check-detail">داخل session: net use</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Check الـ permissions</div><div class="check-detail">تأكد من صلاحيات الـ folder</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">تأكد من الـ network</div><div class="check-detail">ping &lt;client-local-hostname&gt;</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ UNC path</div><div class="check-detail">داخل session: \\client\C$</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Check الـ Firewall</div><div class="check-detail">تأكد من الـ port 445 مفتوح</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">افحص الـ Event logs</div><div class="check-detail">ابحث عن drive mapping errors</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 10: User Profile -->
+        <div class="section" id="sec10">
+            <div class="section-header">
+                <div class="section-icon">👤</div>
+                <div>
+                    <div class="section-number">القسم العاشر</div>
+                    <div class="section-title">مشاكل الـ User Profile</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">User Profile Service failed / Temporary profile loaded</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">Check الـ profile path</div><div class="check-detail">Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\*" | Select-Object ProfileImagePath</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">تأكد من FSLogix</div><div class="check-detail">Event Viewer → Applications → FSLogix logs</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">شوف الـ FSLogix service</div><div class="check-detail">Get-Service "FSLogix Service" (Running)</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ Profile share</div><div class="check-detail">تأكد إن الـ share متاح (الـ UNC path accessible)</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ permissions</div><div class="check-detail">اليوزر لازم يكون له RW على الـ profile container</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Check الـ disk space</div><div class="check-detail">تأكد من مساحة الـ profile share</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">تأكد من الـ VHD/VHDX path</div><div class="check-detail">HKLM\SOFTWARE\FSLogix\Profiles</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Test بـ new profile</div><div class="check-detail">احذف الـ profile القديم وجرب تاني</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">Event Viewer → Windows → User Profile Service</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Use UPD</div><div class="check-detail">لو مش FSLogix، تأكد من UPD (User Profile Disk)</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">FSLogix profile failed to attach</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من الـ Profile share</div><div class="check-detail">\\&lt;server&gt;\&lt;share&gt; متاح من VDA</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">Check الـ FSLogix service</div><div class="check-detail">Get-Service "FSLogix Service" (Running)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ permissions</div><div class="check-detail">اليوزر له RW على الـ share</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ Registry</div><div class="check-detail">HKLM\SOFTWARE\FSLogix\Profiles</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ Logs</div><div class="check-detail">C:\ProgramData\FSLogix\Logs\Profile\*.log</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">تأكد من الـ disk space</div><div class="check-detail">على الـ share server</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Test بـ storage account</div><div class="check-detail">لو Azure Files: Test-NetConnection &lt;storage-account&gt;.file.core.windows.net -Port 445</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Check الـ network</div><div class="check-detail">من VDA: \\&lt;share-server&gt;\share يدوي</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">تأكد من الـ SmbSession</div><div class="check-detail">Get-SmbSession (من الـ share server)</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">Event Viewer → Applications → FSLogix</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 11: Network -->
+        <div class="section" id="sec11">
+            <div class="section-header">
+                <div class="section-icon">🌐</div>
+                <div>
+                    <div class="section-number">القسم الحادي عشر</div>
+                    <div class="section-title">مشاكل الشبكة</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">SSL certificate is untrusted / SSL handshake failed</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">Check الـ certificate expiry</div><div class="check-detail">افتح الـ StoreFront URL في المتصفح → Certificate</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ certificate chain</div><div class="check-detail">تأكد إن الـ Root CA + Intermediate موجودين</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">افحص الـ trust</div><div class="check-detail">certlm.msc → Trusted Root Cert</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ SNI</div><div class="check-detail">تأكد إن الـ certificate بيشتغل على الـ domain</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ SAN</div><div class="check-detail">Certificate لازم يطابق الـ FQDN</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">تأكد من الـ CRL</div><div class="check-detail">الـ certificate revocation list accessible</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Check الـ SAN domain</div><div class="check-detail">لو wildcard: *.domain.com</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">ابحث عن SSL errors</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">تأكد من الـ port 443</div><div class="check-detail">Test-NetConnection &lt;server&gt; -Port 443</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Use OpenSSL test</div><div class="check-detail">openssl s_client -connect &lt;server&gt;:443</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 12: VDA & Registration -->
+        <div class="section" id="sec12">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <div>
+                    <div class="section-number">القسم الثاني عشر</div>
+                    <div class="section-title">مشاكل VDA و Registration</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">VDA not registered with Delivery Controller</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">شوف الـ VDA status</div><div class="check-detail">Studio → Delivery Controllers → VDA Status</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">Check الـ VDA services</div><div class="check-detail">Get-Service CitrixBrokerAgent (Running)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">شوف الـ event logs</div><div class="check-detail">Event Viewer → Applications → Citrix Delivery Services</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ DDC connectivity</div><div class="check-detail">Test-NetConnection &lt;DDC&gt; -Port 80</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ Firewall</div><div class="check-detail">Ports 80/443 بين VDA و DDC مفتوحة</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Check الـ time sync</div><div class="check-detail">بين VDA و DDC</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">تأكد من الـ registration</div><div class="check-detail">C:\Program Files\Citrix\Virtual Desktop Agent\AgentInfoCache.xml</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">اعمل force re-register</div><div class="check-detail">ctxvdaupgrader.exe</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Restart الـ VDA services</div><div class="check-detail">Restart-Service CitrixBrokerAgent</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Re-install VDA</div><div class="check-detail">لو كل اللي فوق مشتغلش</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 13: Workspace App -->
+        <div class="section" id="sec13">
+            <div class="section-header">
+                <div class="section-icon">📱</div>
+                <div>
+                    <div class="section-number">القسم الثالث عشر</div>
+                    <div class="section-title">مشاكل Citrix Workspace App</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Citrix Workspace app won't open / .ica file not opening</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">تأكد من الـ app installed</div><div class="check-detail">Get-InstalledApp -Name "Citrix Workspace"</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">Check الـ .ica file association</div><div class="check-detail">Settings → Apps → Default apps</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Reinstall Citrix Workspace</div><div class="check-detail">من Citrix.com download</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ latest version</div><div class="check-detail">تأكد من latest version</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ logs على الـ client</div><div class="check-detail">%LocalAppData%\Citrix\Workspace\logs</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Run as admin</div><div class="check-detail">جرب run Citrix Workspace as administrator</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Check الـ Firewall على client</div><div class="check-detail">تأكد إن الـ ports مش blocked</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">شوف الـ event logs</div><div class="check-detail">Event Viewer → Applications</div></td></tr>
+                        <tr><td><span class="check-num">9</span></td><td><div class="check-desc">Test بـ web browser</div><div class="check-detail">افتح الـ StoreFront في المتصفح</div></td></tr>
+                        <tr><td><span class="check-num">10</span></td><td><div class="check-desc">Clean reinstall</div><div class="check-detail">Uninstall + delete folders + reinstall</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 14: GPO & Policies -->
+        <div class="section" id="sec14">
+            <div class="section-header">
+                <div class="section-icon">🧩</div>
+                <div>
+                    <div class="section-number">القسم الرابع عشر</div>
+                    <div class="section-title">مشاكل GPO و Policies</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Policy not applying</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">اعمل GPUPDATE</div><div class="check-detail">gpupdate /force</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ RSOP</div><div class="check-detail">rsop.msc (Resultant Set of Policy)</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Check الـ policy priority</div><div class="check-detail">Citrix Policy filter: أعلى priority يفوز</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">تأكد من الـ OU</div><div class="check-detail">الـ computer account في الـ OU الصح</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">Check الـ policy order</div><div class="check-detail">Studio → Policies → تأكد من الترتيب</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">شوف الـ event logs</div><div class="check-detail">Event Viewer → GroupPolicy errors</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Verify الـ GPO link</div><div class="check-detail">GPMC → تأكد إن الـ GPO مربوط بالـ OU</div></td></tr>
+                        <tr><td><span class="check-num">8</span></td><td><div class="check-desc">Check الـ policy applying mode</div><div class="check-detail">Test بـ logon/logoff</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 15: Miscellaneous -->
+        <div class="section" id="sec15">
+            <div class="section-header">
+                <div class="section-icon">🆘</div>
+                <div>
+                    <div class="section-number">القسم الخامس عشر</div>
+                    <div class="section-title">مشاكل شائعة متفرقة</div>
+                </div>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Event ID 1000/1010 (Application Crash)</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">شوف الـ event details</div><div class="check-detail">Event Viewer → تفاصيل الـ event</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">Check الـ Application</div><div class="check-detail">لاقي اسم الـ exe اللي crash</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Update الـ application</div><div class="check-detail">لـ latest version</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">Check الـ compatibility</div><div class="check-detail">VDA compatibility mode</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">شوف الـ dependencies</div><div class="check-detail">VCRedist, .NET version</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Use Process Monitor</div><div class="check-detail">Sysinternals tool</div></td></tr>
+                        <tr><td><span class="check-num">7</span></td><td><div class="check-desc">Test بـ clean profile</div><div class="check-detail">اعمل profile جديد وجرب</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="problem-card">
+                <div class="problem-title">Citrix Director cannot display session</div>
+                <table class="check-table">
+                    <thead><tr><th>#</th><th>طريقة التحقق</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="check-num">1</span></td><td><div class="check-desc">Check Director permissions</div><div class="check-detail">Studio → Administrators → Director permissions</div></td></tr>
+                        <tr><td><span class="check-num">2</span></td><td><div class="check-desc">شوف الـ Director services</div><div class="check-detail">Get-Service CitrixMonitor</div></td></tr>
+                        <tr><td><span class="check-num">3</span></td><td><div class="check-desc">Check the database</div><div class="check-detail">Director database (SQL) accessible</div></td></tr>
+                        <tr><td><span class="check-num">4</span></td><td><div class="check-desc">شوف event logs</div><div class="check-detail">Event Viewer → Citrix Director</div></td></tr>
+                        <tr><td><span class="check-num">5</span></td><td><div class="check-desc">Test بـ admin account</div><div class="check-detail">اعمل test بـ full admin</div></td></tr>
+                        <tr><td><span class="check-num">6</span></td><td><div class="check-desc">Check الـ ports</div><div class="check-detail">Port 443 بين Director و DDC</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cheat Sheet -->
+        <div class="cheat-sheet" id="cheat">
+            <h2>⚡ أوامر سريعة للتحقق الشامل (Cheat Sheet)</h2>
+
+            <div class="code-block">
+                <pre><span class="code-comment"># 1. Check all Citrix services</span>
+<span class="code-cmd">Get-Service | Where-Object {$_.Name -like "*Citrix*"}</span>
+
+<span class="code-comment"># 2. Check ports</span>
+<span class="code-cmd">Test-NetConnection -ComputerName &lt;DDC&gt; -Port 80</span>
+<span class="code-cmd">Test-NetConnection -ComputerName &lt;DDC&gt; -Port 443</span>
+<span class="code-cmd">Test-NetConnection -ComputerName &lt;VDA&gt; -Port 1494</span>
+<span class="code-cmd">Test-NetConnection -ComputerName &lt;VDA&gt; -Port 2598</span>
+<span class="code-cmd">Test-NetConnection -ComputerName &lt;License&gt; -Port 27000</span>
+
+<span class="code-comment"># 3. DNS check</span>
+<span class="code-cmd">nslookup &lt;server-fqdn&gt;</span>
+<span class="code-cmd">Resolve-DnsName &lt;server-fqdn&gt;</span>
+
+<span class="code-comment"># 4. Check certificate</span>
+<span class="code-cmd">$cert = Get-ChildItem Cert:\LocalMachine\My</span>
+<span class="code-cmd">foreach ($c in $cert) { Write-Host $c.Subject $c.NotAfter }</span>
+
+<span class="code-comment"># 5. Check FSLogix</span>
+<span class="code-cmd">Get-Service "FSLogix Service"</span>
+<span class="code-cmd">Get-ChildItem "C:\ProgramData\FSLogix\Logs\Profile"</span>
+
+<span class="code-comment"># 6. Check VDA registration</span>
+<span class="code-cmd">Get-ChildItem "C:\Program Files\Citrix\Virtual Desktop Agent\AgentInfoCache.xml"</span>
+
+<span class="code-comment"># 7. Check active sessions</span>
+<span class="code-cmd">qwinsta</span>
+
+<span class="code-comment"># 8. Check Citrix policy applied</span>
+<span class="code-cmd">Get-WmiObject -Namespace "root\Citrix\DesktopStudio" -Class "CitrixGroupPolicy"</span></pre>
+            </div>
+        </div>
+
+        <!-- General Flow -->
+        <div class="flow-section" id="flow">
+            <h2>📋 General Troubleshooting Flow (الـ Flow العام)</h2>
+
+            <div class="flow-step">
+                <div class="flow-num">1</div>
+                <div class="flow-text">⬇ User Report مشكلة</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">2</div>
+                <div class="flow-text">Check Network (ping, DNS, ports)</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">3</div>
+                <div class="flow-text">Check Citrix Services Running</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">4</div>
+                <div class="flow-text">Check Event Logs (VDA + DDC + StoreFront)</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">5</div>
+                <div class="flow-text">Check Licenses</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">6</div>
+                <div class="flow-text">Check Policies</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">7</div>
+                <div class="flow-text">Check User Permissions (AD Group)</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">8</div>
+                <div class="flow-text">Check Profile (FSLogix/UPD)</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">9</div>
+                <div class="flow-text">Check Client (Workspace app version)</div>
+            </div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step">
+                <div class="flow-num">10</div>
+                <div class="flow-text">Apply Fix → Test</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🔧 دليل استكشاف أخطاء Citrix الشامل | تم إعادة تنسيقه وتنظيمه للقراءة والطباعة</p>
+            <p>لو عايز تفصيل أكتر في أي جزء معين (مثلاً FSLogix troubleshooting العميق أو PVS problems أو Citrix Cloud issues) قولي وهعمقلك فيه. 🚀</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🔧 دليل استكشاف أخطاء Citrix الشامل | تم إعادة تنسيقه وتنظيمه للقراءة والطباعة</p>
+            <p>لو عايز تفصيل أكتر في أي جزء معين (مثلاً FSLogix troubleshooting العميق أو PVS problems أو Citrix Cloud issues) قولي وهعمقلك فيه. 🚀</p>
+        </div>
+
+        <!-- Scroll to top button -->
+        <a href="#" class="scroll-top">⬆</a>
+    </div>
+
+        <!-- Scroll to top button -->
+        <a href="#" class="scroll-top">⬆</a>
+    </div>
+</main>
+</div>
+</body>
+</html>
